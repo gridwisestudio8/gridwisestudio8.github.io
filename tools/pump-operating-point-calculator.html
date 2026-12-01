@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pump Operating Point Calculator | Gridwise Studio</title>
+<meta name="description" content="Free pump operating point calculator: enter your pipe and three points from the pump curve to find the flow and head where the pump and system curves intersect.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/pump-operating-point-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Pump Operating Point Calculator">
+<meta property="og:description" content="Free pump operating point calculator: enter your pipe and three points from the pump curve to find the flow and head where the pump and system curves intersect.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/pump-operating-point-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pump Operating Point Calculator", "description": "Free pump operating point calculator: enter your pipe and three points from the pump curve to find the flow and head where the pump and system curves intersect.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/pump-operating-point-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Engineering</nav><h1>Pump Operating Point Calculator</h1>
+<p class="lead">Enter your pipe system and three points from the pump datasheet. The calculator builds the system curve (static head + Darcy-Weisbach friction + minor losses), fits the pump curve and finds where they cross.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Pipe system</h2>
+    <div class="fields">
+      <div class="field"><label for="hs">Static head (m)</label><input id="hs" inputmode="decimal" value="15"><small>Outlet level minus inlet level</small></div>
+      <div class="field"><label for="L">Pipe length (m)</label><input id="L" inputmode="decimal" value="200"></div>
+      <div class="field"><label for="D">Inside diameter (mm)</label><input id="D" inputmode="decimal" value="100"></div>
+      <div class="field"><label for="eps">Roughness ε (mm)</label>
+        <select id="eps"><option value="0.0015">PVC / drawn tube (0.0015)</option><option value="0.045" selected>Commercial steel (0.045)</option><option value="0.15">Galvanised iron (0.15)</option><option value="0.26">Cast iron (0.26)</option><option value="1">Concrete (1.0)</option></select></div>
+      <div class="field"><label for="K">Sum of minor losses ΣK</label><input id="K" inputmode="decimal" value="8"><small>Entrance, exit, bends, valves</small></div>
+      <div class="field"><label for="fluid">Fluid</label>
+        <select id="fluid"><option value="998|1.004e-6" selected>Water 20 °C</option><option value="992|0.658e-6">Water 40 °C</option><option value="983|0.474e-6">Water 60 °C</option></select></div>
+    </div>
+    <h2 style="margin-top:18px">Pump curve (3 datasheet points)</h2>
+    <table class="rows"><thead><tr><th>Point</th><th>Flow (m³/h)</th><th>Head (m)</th></tr></thead><tbody>
+      <tr><td>1 (shut-off)</td><td><input id="q1" inputmode="decimal" value="0"></td><td><input id="h1" inputmode="decimal" value="50"></td></tr>
+      <tr><td>2 (mid)</td><td><input id="q2" inputmode="decimal" value="60"></td><td><input id="h2" inputmode="decimal" value="44"></td></tr>
+      <tr><td>3 (high flow)</td><td><input id="q3" inputmode="decimal" value="100"></td><td><input id="h3" inputmode="decimal" value="32"></td></tr>
+    </tbody></table>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Operating point</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+    <div id="chart"></div>
+  </div>
+</form>
+
+<aside class="cta"><img src="../assets/img/pump-system-curve-calculator.jpg" alt="Pump System Curve &amp; Operating Point Calculator preview" width="400" height="225" loading="lazy"><div><h3>Get the full Excel version</h3><p>Adds efficiency, shaft and electrical power, yearly energy cost, design-flow check, affinity laws, specific speed and an NPSH cavitation check, with a live chart.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/pump-system-curve-calculator" rel="noopener">Get it for $9</a></div></aside>
+
+<div class="prose">
+<h2>How it works</h2>
+<p>The <strong>system curve</strong> is the head your pipework needs at each flow: the static lift plus friction and fitting losses.</p>
+<span class="formula">H_sys(Q) = H_static + (f·L/D + ΣK) · V² / (2g)</span>
+<p>The friction factor <code>f</code> comes from the Colebrook equation (64/Re for laminar flow). The <strong>pump curve</strong> is a quadratic fitted exactly through your three points. The pump runs where both heads are equal. That intersection is the operating point.</p>
+<p>Read the full walkthrough: <a href="../guides/how-to-find-pump-operating-point.html">How to find a pump's operating point</a>.</p>
+<p class="note">Results are estimates for study and preliminary design. Stay within the flow range of your three datasheet points, and confirm final selections with the pump manufacturer.</p>
+</div>
+
+<script>
+UI.live("f", () => {
+  const [rho, nu] = UI.$("fluid").value.split("|").map(Number);
+  const p = { staticHead: UI.num("hs"), lengthM: UI.num("L"), diameterMm: UI.num("D"), roughnessMm: parseFloat(UI.$("eps").value),
+              sumK: UI.num("K"), rho, nu, pumpQ: [UI.num("q1"), UI.num("q2"), UI.num("q3")], pumpH: [UI.num("h1"), UI.num("h2"), UI.num("h3")] };
+  const bad = Object.values(p).flat().some(v => !isFinite(v)) || p.diameterMm <= 0 || p.lengthM < 0;
+  if (bad) { UI.$("out").innerHTML = ""; UI.$("chart").innerHTML = ""; UI.$("msg").innerHTML = UI.status("warn", "Fill in every field with a number."); return; }
+  const r = GW.pumpOperatingPoint(p);
+  if (r.error) { UI.$("out").innerHTML = ""; UI.$("chart").innerHTML = ""; UI.$("msg").innerHTML = UI.status("bad", r.error); return; }
+  UI.$("out").innerHTML = UI.stat("Flow", UI.fmt(r.flowM3h, 1), "m³/h") + UI.stat("Head", UI.fmt(r.headM, 1), "m")
+    + UI.stat("Pipe velocity", UI.fmt(r.velocity, 2), "m/s") + UI.stat("Hydraulic power", UI.fmt(r.hydraulicKW, 2), "kW");
+  let msgs = [];
+  if (r.extrapolated) msgs.push(UI.status("warn", "The operating point is outside the flow range of your datasheet points, so the pump curve is extrapolated. Treat it as a rough estimate."));
+  if (r.velocity > 3) msgs.push(UI.status("warn", "Velocity above 3 m/s: high friction losses and possible noise or erosion. Consider a larger pipe."));
+  if (!msgs.length) msgs.push(UI.status("ok", "Operating point found within the pump curve range."));
+  UI.$("msg").innerHTML = msgs.join("");
+  const n = 60, xs = Array.from({ length: n + 1 }, (_, i) => r.qMax * i / n);
+  UI.$("chart").innerHTML = UI.lineChart([
+    { name: "System curve", color: "var(--brand)", pts: xs.map(x => [x, r.systemH(x)]) },
+    { name: "Pump curve", color: "var(--ok)", pts: xs.map(x => [x, r.pumpH(x)]) }],
+    { xLabel: "Flow (m³/h)", yLabel: "Head (m)", point: [r.flowM3h, r.headM], aria: "Pump and system curves" });
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

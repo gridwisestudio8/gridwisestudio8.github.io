@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate NPSH Available (with Example) | Gridwise Studio</title>
+<meta name="description" content="NPSH available explained: the formula, what each term means, a worked example for a suction lift, and how to compare NPSHa with the pump&#x27;s NPSHr to avoid cavitation.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/guides/how-to-calculate-npsh-available.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="How to Calculate NPSH Available (with Example)">
+<meta property="og:description" content="NPSH available explained: the formula, what each term means, a worked example for a suction lift, and how to compare NPSHa with the pump&#x27;s NPSHr to avoid cavitation.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/guides/how-to-calculate-npsh-available.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap narrow page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#guides">Guides</a> › Engineering</nav><h1>How to Calculate NPSH Available</h1>
+<p class="lead">Cavitation happens when the pressure at the pump inlet drops close to the liquid's vapour pressure. NPSH available (NPSHa) tells you how much margin your suction side gives. Here's how to calculate it.</p>
+
+<div class="prose">
+<h2>The formula</h2>
+<p>For a pump drawing from a tank:</p>
+<span class="formula">NPSHa = (p_surface − p_vapour) / (ρ g) ± z − h_loss,suction</span>
+<ul>
+<li><strong>p_surface</strong>: absolute pressure on the liquid surface. For an open tank that's atmospheric pressure, about 101.3 kPa at sea level and lower at altitude.</li>
+<li><strong>p_vapour</strong>: the liquid's vapour pressure at the pumping temperature. For water: 2.34 kPa at 20 °C, 7.38 kPa at 40 °C, 19.9 kPa at 60 °C, 47.4 kPa at 80 °C.</li>
+<li><strong>z</strong>: the height of the liquid surface above the pump centreline. Use + for a flooded suction (tank above the pump) and − for a suction lift.</li>
+<li><strong>h_loss,suction</strong>: friction and fitting losses in the suction line at the operating flow.</li>
+</ul>
+
+<h2>Worked example</h2>
+<p>Water at 20 °C, open tank at sea level, liquid surface 2 m <em>below</em> the pump, suction losses 0.8 m:</p>
+<span class="formula">(101.325 − 2.339) × 1000 / (998 × 9.81) = 10.11 m</span>
+<span class="formula">NPSHa = 10.11 − 2.0 − 0.8 = 7.31 m</span>
+<p>If the datasheet gives NPSHr = 4.0 m at this flow, the margin is 3.3 m (ratio 1.8), which is comfortable for most clean-water applications.</p>
+
+<h2>NPSHa vs NPSHr</h2>
+<p><strong>NPSHr</strong> (required) comes from the pump manufacturer and rises with flow. It's usually defined at the point where head has already dropped 3% because of cavitation, so <strong>NPSHa = NPSHr is not safe</strong>. Common rules of thumb are a margin of at least 0.5–1 m and a ratio NPSHa/NPSHr of 1.1–1.3 or more. Hot liquids, high suction-energy pumps and long-life applications need more. The ANSI/HI 9.6.1 standard gives recommended margins by application.</p>
+
+<h2>How to increase NPSHa</h2>
+<ul>
+<li>Raise the supply tank or lower the pump, to get a flooded suction.</li>
+<li>Shorten the suction line, increase its diameter and remove fittings.</li>
+<li>Cool the liquid. Lower temperature means lower vapour pressure.</li>
+<li>Pressurise the supply tank.</li>
+<li>Run at a lower flow, where NPSHr is also lower.</li>
+</ul>
+<p class="note">Rule-of-thumb guidance for study and preliminary design. Always check against the pump manufacturer's data.</p>
+</div>
+
+<aside class="cta"><img src="../assets/img/pump-system-curve-calculator.jpg" alt="Pump System Curve &amp; Operating Point Calculator preview" width="400" height="225" loading="lazy"><div><h3>Get the full Excel version</h3><p>Adds efficiency, shaft and electrical power, yearly energy cost, design-flow check, affinity laws, specific speed and an NPSH cavitation check, with a live chart.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/pump-system-curve-calculator" rel="noopener">Get it for $9</a></div></aside>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

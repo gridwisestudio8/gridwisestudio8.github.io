@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Hourly Rate Calculator | Gridwise Studio</title>
+<meta name="description" content="Free freelance hourly rate calculator. Work out the hourly and day rate you need to charge from your target take-home income, business expenses, tax rate and billable hours.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/freelance-hourly-rate-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Freelance Hourly Rate Calculator">
+<meta property="og:description" content="Free freelance hourly rate calculator. Work out the hourly and day rate you need to charge from your target take-home income, business expenses, tax rate and billable hours.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/freelance-hourly-rate-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance Hourly Rate Calculator", "description": "Free freelance hourly rate calculator. Work out the hourly and day rate you need to charge from your target take-home income, business expenses, tax rate and billable hours.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/freelance-hourly-rate-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Business</nav><h1>Freelance Hourly Rate Calculator</h1>
+<p class="lead">Start from the income you want to take home. The calculator adds your business costs and tax, then spreads the total over the hours you can actually bill.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Your numbers (per year)</h2>
+    <div class="fields">
+      <div class="field"><label for="th">Target take-home income</label><input id="th" inputmode="decimal" value="45000"><small>After tax, per year</small></div>
+      <div class="field"><label for="ex">Business expenses</label><input id="ex" inputmode="decimal" value="6000"><small>Software, equipment, insurance…</small></div>
+      <div class="field"><label for="tx">Tax rate on profit (%)</label><input id="tx" inputmode="decimal" value="25"><small>Your estimated average rate</small></div>
+      <div class="field"><label for="hw">Billable hours per week</label><input id="hw" inputmode="decimal" value="25"><small>Not total hours worked</small></div>
+      <div class="field"><label for="wk">Working weeks per year</label><input id="wk" inputmode="decimal" value="46"><small>52 minus holidays &amp; sick days</small></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>What to charge</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta" style="grid-template-columns:minmax(0,1fr)"><div><h3>Want this as a ready-made spreadsheet?</h3><p>Gridwise Studio makes clean, formula-driven templates for Excel and Google Sheets: planners, trackers and calculators.</p><a class="btn" href="https://gridwisestudio.gumroad.com" rel="noopener">Browse the templates</a></div></aside>
+
+<div class="prose">
+<h2>The formula</h2>
+<span class="formula">Revenue needed = take-home / (1 − tax rate) + expenses</span>
+<span class="formula">Hourly rate = revenue needed / (billable hours per week × working weeks)</span>
+<p>The most common mistake is dividing by 40 hours × 52 weeks. Most freelancers bill only 50–70% of their working time. The rest goes on admin, finding clients, invoicing and learning. Holidays and sick days also come out of the year.</p>
+<p class="note">A planning estimate only. Tax rules vary by country, and social contributions, VAT/sales tax and retirement savings may need to be added. Check with a local accountant. Not tax advice.</p>
+</div>
+
+<script>
+UI.live("f", () => {
+  const p = { takeHome: UI.num("th"), expenses: UI.num("ex"), taxPct: UI.num("tx"), hoursPerWeek: UI.num("hw"), weeks: UI.num("wk") };
+  if (Object.values(p).some(v => !isFinite(v) || v < 0)) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("warn", "Fill in every field with a number of zero or more."); return; }
+  const r = GW.freelanceRate(p);
+  if (r.error) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("bad", r.error); return; }
+  UI.$("out").innerHTML = UI.stat("Hourly rate", UI.fmt(r.hourly, 2), "/ hour") + UI.stat("Day rate", UI.fmt(r.daily, 0), "/ day")
+    + UI.stat("Revenue needed", UI.fmt(r.revenue, 0), "/ year") + UI.stat("Per month", UI.fmt(r.monthly, 0), "") + UI.stat("Billable hours", UI.fmt(r.hours, 0), "/ year") + UI.stat("Estimated tax", UI.fmt(r.taxes, 0), "/ year");
+  UI.$("msg").innerHTML = p.hoursPerWeek > 35 ? UI.status("warn", "More than 35 billable hours a week is hard to sustain once admin and client work are counted.") : "";
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

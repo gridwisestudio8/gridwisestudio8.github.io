@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPA Calculator (4.0 Scale) | Gridwise Studio</title>
+<meta name="description" content="Free GPA calculator on the 4.0 scale. Add your courses, credits and letter grades to get your semester GPA and updated cumulative GPA.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/gpa-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="GPA Calculator (4.0 Scale)">
+<meta property="og:description" content="Free GPA calculator on the 4.0 scale. Add your courses, credits and letter grades to get your semester GPA and updated cumulative GPA.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/gpa-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "GPA Calculator (4.0 Scale)", "description": "Free GPA calculator on the 4.0 scale. Add your courses, credits and letter grades to get your semester GPA and updated cumulative GPA.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/gpa-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Students</nav><h1>GPA Calculator (4.0 Scale)</h1>
+<p class="lead">Add each course with its credit hours and letter grade. You'll see your semester GPA and, if you enter your current GPA, your new cumulative GPA.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>This semester</h2>
+    <table class="rows"><thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="btn-row"><button type="button" class="btn secondary" id="add">+ Add course</button></div>
+    <h2 style="margin-top:18px">Before this semester (optional)</h2>
+    <div class="fields">
+      <div class="field"><label for="pg">Current cumulative GPA</label><input id="pg" inputmode="decimal" placeholder="e.g. 3.25"></div>
+      <div class="field"><label for="pc">Credits completed</label><input id="pc" inputmode="decimal" placeholder="e.g. 60"></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Your GPA</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta"><img src="../assets/img/thesis-research-planner.jpg" alt="Thesis &amp; Research Project Planner preview" width="400" height="225" loading="lazy"><div><h3>Plan your whole thesis in one spreadsheet</h3><p>Gantt chart that moves with your dates, a progress-vs-deadline dashboard, a literature tracker for 200 papers and a writing tracker.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/thesis-research-planner" rel="noopener">Get it for $7</a></div></aside>
+
+<div class="prose">
+<h2>How GPA is calculated</h2>
+<p>Each letter grade has a point value. Multiply it by the course's credits to get <em>quality points</em>, add them up, and divide by the total credits.</p>
+<span class="formula">GPA = Σ (grade points × credits) / Σ credits</span>
+<p>This calculator uses the common US 4.0 scale: A/A+ = 4.0, A− = 3.7, B+ = 3.3, B = 3.0, B− = 2.7, C+ = 2.3, C = 2.0, C− = 1.7, D+ = 1.3, D = 1.0, D− = 0.7, F = 0.</p>
+<p class="note">Schools differ (some give A+ = 4.3, some don't use plus/minus), so check your institution's scale. Pass/fail courses are usually left out of GPA.</p>
+</div>
+
+<script>
+const grades = Object.keys(GW.GRADE_POINTS);
+function addRow(name = "", cr = 3, g = "A") {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><input aria-label="Course name" value="${name}" placeholder="Course"></td><td><input aria-label="Credits" inputmode="decimal" value="${cr}" style="max-width:80px"></td>`
+    + `<td><select aria-label="Grade">${grades.map(x => `<option${x === g ? " selected" : ""}>${x}</option>`).join("")}</select></td>`
+    + `<td class="rm"><button type="button" class="icon-btn" aria-label="Remove course">×</button></td>`;
+  tr.querySelector("button").onclick = () => { tr.remove(); calc(); };
+  UI.$("rows").appendChild(tr);
+}
+[["Calculus II", 4, "B+"], ["Physics I", 4, "A-"], ["English Composition", 3, "A"], ["Intro to Programming", 3, "B"]].forEach(r => addRow(...r));
+UI.$("add").onclick = () => { addRow(); calc(); };
+function calc() {
+  const courses = [...UI.$("rows").querySelectorAll("tr")].map(tr => { const i = tr.querySelectorAll("input"); return { credits: parseFloat(i[1].value), grade: tr.querySelector("select").value }; });
+  const pg = UI.num("pg"), pc = UI.num("pc");
+  const prior = (isFinite(pg) && isFinite(pc) && pc > 0) ? { gpa: pg, credits: pc } : null;
+  const r = GW.gpa(courses, prior);
+  UI.$("out").innerHTML = UI.stat("Semester GPA", r.termGpa == null ? "–" : r.termGpa.toFixed(2), "") + UI.stat("Credits", UI.fmt(r.termCredits, 0), "")
+    + UI.stat("Quality points", UI.fmt(r.qualityPoints, 1), "") + (r.cumulative != null ? UI.stat("New cumulative GPA", r.cumulative.toFixed(2), "") : "");
+  UI.$("msg").innerHTML = (prior && (pg < 0 || pg > 4.3)) ? UI.status("warn", "Check your current GPA: on a 4.0 scale it should be between 0 and 4.") : "";
+}
+UI.live("f", calc);
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

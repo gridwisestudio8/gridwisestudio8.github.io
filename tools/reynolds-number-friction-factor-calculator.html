@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reynolds Number &amp; Friction Factor Calculator | Gridwise Studio</title>
+<meta name="description" content="Free Reynolds number and Darcy friction factor calculator for pipe flow. Gives velocity, flow regime, Colebrook and Swamee-Jain friction factors and pressure drop per 100 m.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/reynolds-number-friction-factor-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Reynolds Number &amp; Friction Factor Calculator">
+<meta property="og:description" content="Free Reynolds number and Darcy friction factor calculator for pipe flow. Gives velocity, flow regime, Colebrook and Swamee-Jain friction factors and pressure drop per 100 m.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/reynolds-number-friction-factor-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Reynolds Number & Friction Factor Calculator", "description": "Free Reynolds number and Darcy friction factor calculator for pipe flow. Gives velocity, flow regime, Colebrook and Swamee-Jain friction factors and pressure drop per 100 m.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/reynolds-number-friction-factor-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Engineering</nav><h1>Reynolds Number &amp; Friction Factor Calculator</h1>
+<p class="lead">Enter the flow, pipe size and fluid. You get the velocity, Reynolds number, flow regime, Darcy friction factor (Colebrook, with Swamee-Jain for comparison) and the pressure drop per 100 m of straight pipe.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Inputs</h2>
+    <div class="fields">
+      <div class="field"><label for="Q">Flow rate (m³/h)</label><input id="Q" inputmode="decimal" value="40"></div>
+      <div class="field"><label for="D">Inside diameter (mm)</label><input id="D" inputmode="decimal" value="80"></div>
+      <div class="field"><label for="eps">Roughness ε (mm)</label>
+        <select id="eps"><option value="0.0015">PVC / drawn tube (0.0015)</option><option value="0.045" selected>Commercial steel (0.045)</option><option value="0.15">Galvanised iron (0.15)</option><option value="0.26">Cast iron (0.26)</option><option value="1">Concrete (1.0)</option></select></div>
+      <div class="field"><label for="fluid">Fluid</label>
+        <select id="fluid">
+          <option value="998|1.004e-6" selected>Water 20 °C</option><option value="992|0.658e-6">Water 40 °C</option><option value="983|0.474e-6">Water 60 °C</option>
+          <option value="1.204|1.516e-5">Air 20 °C, 1 atm</option><option value="870|1.0e-4">Light oil (ν ≈ 100 cSt)</option><option value="custom">Custom…</option></select></div>
+      <div class="field" id="rhoF" hidden><label for="rho">Density (kg/m³)</label><input id="rho" inputmode="decimal" value="1000"></div>
+      <div class="field" id="nuF" hidden><label for="nu">Kinematic viscosity (m²/s)</label><input id="nu" inputmode="decimal" value="1e-6"></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Results</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta"><img src="../assets/img/turbomachinery-formula-sheet.jpg" alt="Turbomachinery &amp; Fluid Mechanics Formula Sheet preview" width="400" height="225" loading="lazy"><div><h3>All the equations on 2 printable pages</h3><p>Pipe flow, Colebrook, minor losses, thermodynamics, compressible flow, Euler equation, velocity triangles, NPSH and more, with conventions stated.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/turbomachinery-formula-sheet" rel="noopener">Get it for $4</a></div></aside>
+
+<div class="prose">
+<h2>Formulas used</h2>
+<span class="formula">V = Q / (π D² / 4)      Re = V D / ν</span>
+<p>Pipe flow is usually <strong>laminar</strong> below Re ≈ 2300 and <strong>turbulent</strong> above about 4000. In between it's transitional and hard to predict.</p>
+<span class="formula">Laminar: f = 64 / Re</span>
+<span class="formula">Colebrook: 1/√f = −2 log₁₀( (ε/D)/3.7 + 2.51 / (Re √f) )</span>
+<span class="formula">Swamee-Jain: f = 0.25 / [ log₁₀( ε/(3.7D) + 5.74/Re^0.9 ) ]²</span>
+<p>Colebrook is implicit, so the calculator solves it by iteration. Swamee-Jain is an explicit approximation that's usually within about 1% of Colebrook. The head loss in straight pipe is given by Darcy-Weisbach: <code>h = f (L/D) V²/(2g)</code>.</p>
+<p class="note">For incompressible flow in full, circular pipes. For gases, the result is valid only while the pressure drop is small compared with the absolute pressure.</p>
+</div>
+
+<script>
+UI.$("fluid").addEventListener("change", () => { const c = UI.$("fluid").value === "custom"; UI.$("rhoF").hidden = !c; UI.$("nuF").hidden = !c; });
+UI.live("f", () => {
+  let rho, nu;
+  if (UI.$("fluid").value === "custom") { rho = UI.num("rho"); nu = UI.num("nu"); } else { [rho, nu] = UI.$("fluid").value.split("|").map(Number); }
+  const Q = UI.num("Q"), D = UI.num("D"), eps = parseFloat(UI.$("eps").value);
+  if (!(Q > 0 && D > 0 && nu > 0 && rho > 0)) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("warn", "Enter positive numbers for flow, diameter, density and viscosity."); return; }
+  const r = GW.pipeFlow({ flowM3h: Q, diameterMm: D, roughnessMm: eps, nu, rho });
+  UI.$("out").innerHTML = UI.stat("Velocity", UI.fmt(r.V, 2), "m/s") + UI.stat("Reynolds number", Math.round(r.Re).toLocaleString(), "")
+    + UI.stat("Friction factor f", UI.fmt(r.f, 4), r.Re < 2300 ? "laminar" : "Colebrook") + UI.stat("Swamee-Jain f", r.Re < 2300 ? "–" : UI.fmt(r.fSJ, 4), "")
+    + UI.stat("Head loss", UI.fmt(r.hlPer100, 2), "m per 100 m") + UI.stat("Pressure drop", UI.fmt(r.dpPer100kPa, 1), "kPa per 100 m");
+  const cls = r.regime === "transitional" ? "warn" : "ok";
+  const txt = r.regime === "laminar" ? "Laminar flow (Re < 2300)." : r.regime === "turbulent" ? `Turbulent flow. Relative roughness ε/D = ${r.relRough.toExponential(2)}.` : "Transitional flow (2300–4000): the friction factor is uncertain here. The turbulent value is shown.";
+  UI.$("msg").innerHTML = UI.status(cls, txt);
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

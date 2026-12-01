@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Payoff Calculator | Gridwise Studio</title>
+<meta name="description" content="Free debt payoff calculator. Enter your balance, interest rate (APR) and monthly payment to see how many months until you&#x27;re debt-free, the total interest, and how much paying extra saves.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/debt-payoff-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Debt Payoff Calculator">
+<meta property="og:description" content="Free debt payoff calculator. Enter your balance, interest rate (APR) and monthly payment to see how many months until you&#x27;re debt-free, the total interest, and how much paying extra saves.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/debt-payoff-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Debt Payoff Calculator", "description": "Free debt payoff calculator. Enter your balance, interest rate (APR) and monthly payment to see how many months until you're debt-free, the total interest, and how much paying extra saves.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/debt-payoff-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Finance</nav><h1>Debt Payoff Calculator</h1>
+<p class="lead">See how long it will take to pay off a credit card or loan at your current payment, how much interest you'll pay in total, and how much time and money an extra monthly payment would save.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Your debt</h2>
+    <div class="fields">
+      <div class="field"><label for="bal">Current balance</label><input id="bal" inputmode="decimal" value="5000"></div>
+      <div class="field"><label for="apr">Interest rate (APR %)</label><input id="apr" inputmode="decimal" value="21"></div>
+      <div class="field"><label for="pay">Monthly payment</label><input id="pay" inputmode="decimal" value="200"></div>
+      <div class="field"><label for="extra">Extra per month</label><input id="extra" inputmode="decimal" value="100"><small>To compare</small></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Payoff plan</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta" style="grid-template-columns:minmax(0,1fr)"><div><h3>Want this as a ready-made spreadsheet?</h3><p>Gridwise Studio makes clean, formula-driven templates for Excel and Google Sheets: planners, trackers and calculators.</p><a class="btn" href="https://gridwisestudio.gumroad.com" rel="noopener">Browse the templates</a></div></aside>
+
+<div class="prose">
+<h2>How it's calculated</h2>
+<p>Each month, interest is added at APR ÷ 12 on the remaining balance, then your payment is subtracted. This repeats until the balance reaches zero. The last payment is just whatever is left.</p>
+<p>If your payment doesn't cover the monthly interest, the balance never goes down. The calculator tells you the minimum payment needed to make progress.</p>
+<h2>Paying off several debts?</h2>
+<p>Two popular approaches: the <strong>avalanche</strong> method (extra money goes to the highest interest rate first, which costs the least in total) and the <strong>snowball</strong> method (smallest balance first, for quick wins that keep you motivated). Either works better than spreading extra payments evenly.</p>
+<p class="note">Estimates only. Real statements may differ because of daily interest, fees, promotional rates and payment timing. Not financial advice.</p>
+</div>
+
+<script>
+function ym(m) { const y = Math.floor(m / 12), r = m % 12; return (y ? `${y} yr ` : "") + `${r} mo`; }
+function when(m) { const d = new Date(); d.setMonth(d.getMonth() + m); return d.toLocaleDateString(undefined, { month: "short", year: "numeric" }); }
+UI.live("f", () => {
+  const bal = UI.num("bal"), apr = UI.num("apr"), pay = UI.num("pay"), extra = UI.num("extra") || 0;
+  if (!(bal > 0 && apr >= 0 && pay > 0)) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("warn", "Enter a balance, an APR and a monthly payment."); return; }
+  const a = GW.debtPayoff(bal, apr, pay);
+  if (a.never) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("bad", `Your payment doesn't cover the interest (about ${UI.fmt(a.minPayment, 2)} per month), so the balance will never go down. Pay more than that to make progress.`); return; }
+  let html = UI.stat("Time to pay off", ym(a.months), "") + UI.stat("Debt-free by", when(a.months), "") + UI.stat("Total interest", UI.fmt(a.totalInterest, 0), "") + UI.stat("Total paid", UI.fmt(a.totalPaid, 0), "");
+  let msg = "";
+  if (extra > 0) {
+    const b = GW.debtPayoff(bal, apr, pay + extra);
+    html += UI.stat(`With +${UI.fmt(extra, 0)}/mo`, ym(b.months), "");
+    msg = UI.status("ok", `Paying ${UI.fmt(extra, 0)} more each month gets you debt-free ${ym(a.months - b.months)} sooner and saves ${UI.fmt(a.totalInterest - b.totalInterest, 0)} in interest.`);
+  }
+  UI.$("out").innerHTML = html; UI.$("msg").innerHTML = msg;
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Find a Pump&#x27;s Operating Point (Step by Step) | Gridwise Studio</title>
+<meta name="description" content="Learn how to find where a centrifugal pump will actually run: build the system curve, read the pump curve and find the intersection, with a worked example.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/guides/how-to-find-pump-operating-point.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="How to Find a Pump&#x27;s Operating Point (Step by Step)">
+<meta property="og:description" content="Learn how to find where a centrifugal pump will actually run: build the system curve, read the pump curve and find the intersection, with a worked example.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/guides/how-to-find-pump-operating-point.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap narrow page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#guides">Guides</a> › Engineering</nav><h1>How to Find a Pump's Operating Point</h1>
+<p class="lead">A centrifugal pump doesn't deliver a fixed flow. It runs wherever its own curve meets the curve of the pipework it's connected to. Here's how to find that point.</p>
+
+<div class="prose">
+<h2>1. The two curves</h2>
+<p>The <strong>pump curve</strong> comes from the manufacturer's datasheet. It shows the head (m) the pump produces at each flow rate. Head is highest at zero flow (shut-off) and falls as flow increases.</p>
+<p>The <strong>system curve</strong> describes your pipework. It's the head needed to push each flow through the system, and it rises with flow because friction grows roughly with velocity squared.</p>
+<p>The pump settles at the flow where the head it produces equals the head the system needs. That's the <strong>operating point</strong>, also called the duty point.</p>
+
+<h2>2. Build the system curve</h2>
+<p>For a single pipe from one tank to another:</p>
+<span class="formula">H_sys(Q) = H_static + (f·L/D + ΣK) · V² / (2g),    V = Q / (π D²/4)</span>
+<ul>
+<li><strong>H_static</strong>: the difference in liquid level between the outlet and inlet, plus any pressure difference converted to head, Δp/(ρg). It doesn't depend on flow.</li>
+<li><strong>f</strong>: the Darcy friction factor, from the Colebrook equation or a Moody chart. It depends on the Reynolds number and the pipe roughness.</li>
+<li><strong>ΣK</strong>: the sum of fitting loss coefficients (entrance ≈ 0.5, exit ≈ 1.0, elbows, valves).</li>
+</ul>
+<p>Work out <code>H_sys</code> at several flows (for example 0, 20, 40 … 120 m³/h) and plot the points.</p>
+
+<h2>3. Overlay the pump curve</h2>
+<p>Plot the datasheet head-flow points on the same axes. If you only have a few points, a quadratic through three of them (shut-off, near best efficiency, high flow) is usually a good fit within that range.</p>
+
+<h2>4. Read the intersection</h2>
+<p>Where the curves cross, read off the flow and head. Then check:</p>
+<ul>
+<li><strong>Efficiency:</strong> is the point near the pump's best efficiency point (BEP)? Running far to the left or right wastes energy and increases wear.</li>
+<li><strong>Velocity:</strong> 1.5–3 m/s is typical for discharge lines.</li>
+<li><strong>NPSH:</strong> is enough suction pressure available at this flow? See <a href="../guides/how-to-calculate-npsh-available.html">how to calculate NPSH available</a>.</li>
+</ul>
+
+<h2>Worked example</h2>
+<p>Water at 20 °C is pumped up 15 m through 200 m of 100 mm commercial steel pipe with ΣK = 8. The pump datasheet gives 50 m at 0 m³/h, 44 m at 60 m³/h and 32 m at 100 m³/h.</p>
+<p>At 80 m³/h the velocity is 2.83 m/s, Re ≈ 282,000 and f ≈ 0.0180, so the system needs about 33 m while the pump gives 38.8 m. The pump has head to spare, so the flow increases. At about <strong>87.6 m³/h and 36.4 m</strong> the two are equal. That's the operating point.</p>
+<p>You can check this with the free <a href="../tools/pump-operating-point-calculator.html">pump operating point calculator</a>. It's pre-filled with this example.</p>
+
+<h2>What moves the operating point?</h2>
+<ul>
+<li><strong>Throttling a valve</strong> adds ΣK, so the system curve gets steeper and the flow drops.</li>
+<li><strong>Changing speed</strong> (with a VFD) moves the pump curve. By the affinity laws, flow scales with speed and head with speed squared.</li>
+<li><strong>Trimming the impeller</strong> also moves the pump curve down.</li>
+<li><strong>Fouling or a bigger pipe</strong> changes the friction term.</li>
+</ul>
+</div>
+
+<aside class="cta"><img src="../assets/img/pump-system-curve-calculator.jpg" alt="Pump System Curve &amp; Operating Point Calculator preview" width="400" height="225" loading="lazy"><div><h3>Get the full Excel version</h3><p>Adds efficiency, shaft and electrical power, yearly energy cost, design-flow check, affinity laws, specific speed and an NPSH cavitation check, with a live chart.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/pump-system-curve-calculator" rel="noopener">Get it for $9</a></div></aside>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

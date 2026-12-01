@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50/30/20 Budget Calculator | Gridwise Studio</title>
+<meta name="description" content="Free 50/30/20 budget calculator. Enter your monthly take-home pay to see how much to spend on needs, wants and savings. You can adjust the percentages.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/50-30-20-budget-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="50/30/20 Budget Calculator">
+<meta property="og:description" content="Free 50/30/20 budget calculator. Enter your monthly take-home pay to see how much to spend on needs, wants and savings. You can adjust the percentages.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/50-30-20-budget-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "50/30/20 Budget Calculator", "description": "Free 50/30/20 budget calculator. Enter your monthly take-home pay to see how much to spend on needs, wants and savings. You can adjust the percentages.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/50-30-20-budget-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Finance</nav><h1>50/30/20 Budget Calculator</h1>
+<p class="lead">Enter your monthly take-home pay (after tax). The 50/30/20 rule puts 50% toward needs, 30% toward wants and 20% toward savings and extra debt payments. You can adjust the split to fit your situation.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Your income</h2>
+    <div class="fields">
+      <div class="field" style="grid-column:1/-1"><label for="inc">Monthly take-home pay</label><input id="inc" inputmode="decimal" value="3200"><small>Any currency</small></div>
+      <div class="field"><label for="pn">Needs %</label><input id="pn" inputmode="decimal" value="50"></div>
+      <div class="field"><label for="pw">Wants %</label><input id="pw" inputmode="decimal" value="30"></div>
+      <div class="field"><label for="ps">Savings %</label><input id="ps" inputmode="decimal" value="20"></div>
+    </div>
+    <h2 style="margin-top:18px">Compare with your spending (optional)</h2>
+    <div class="fields">
+      <div class="field"><label for="an">Spent on needs</label><input id="an" inputmode="decimal" placeholder="e.g. 1900"></div>
+      <div class="field"><label for="aw">Spent on wants</label><input id="aw" inputmode="decimal" placeholder="e.g. 800"></div>
+      <div class="field"><label for="as">Saved</label><input id="as" inputmode="decimal" placeholder="e.g. 500"></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Your budget</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta" style="grid-template-columns:minmax(0,1fr)"><div><h3>Want this as a ready-made spreadsheet?</h3><p>Gridwise Studio makes clean, formula-driven templates for Excel and Google Sheets: planners, trackers and calculators.</p><a class="btn" href="https://gridwisestudio.gumroad.com" rel="noopener">Browse the templates</a></div></aside>
+
+<div class="prose">
+<h2>What counts as what?</h2>
+<ul>
+<li><strong>Needs (50%):</strong> rent or mortgage, utilities, groceries, insurance, transport to work, minimum debt payments.</li>
+<li><strong>Wants (30%):</strong> eating out, subscriptions, hobbies, travel, shopping beyond the essentials.</li>
+<li><strong>Savings (20%):</strong> emergency fund, retirement contributions, and debt payments above the minimum.</li>
+</ul>
+<p>Read more: <a href="../guides/50-30-20-budget-rule.html">The 50/30/20 budget rule explained</a>.</p>
+<p class="note">A simple planning rule of thumb, not personal financial advice. If rent alone takes more than half your income, a 60/20/20 or 70/20/10 split may be more realistic.</p>
+</div>
+
+<script>
+UI.live("f", () => {
+  const inc = UI.num("inc"), pn = UI.num("pn"), pw = UI.num("pw"), ps = UI.num("ps");
+  if (!(inc >= 0 && pn >= 0 && pw >= 0 && ps >= 0)) { UI.$("out").innerHTML = ""; UI.$("msg").innerHTML = UI.status("warn", "Enter your income and three percentages."); return; }
+  const r = GW.budgetSplit(inc, pn, pw, ps);
+  UI.$("out").innerHTML = UI.stat(`Needs (${pn}%)`, UI.fmt(r.needs, 0), "/ month") + UI.stat(`Wants (${pw}%)`, UI.fmt(r.wants, 0), "/ month")
+    + UI.stat(`Savings (${ps}%)`, UI.fmt(r.savings, 0), "/ month") + UI.stat("Saved per year", UI.fmt(r.yearlySavings, 0), "");
+  const msgs = [];
+  if (Math.abs(r.totalPct - 100) > 0.01) msgs.push(UI.status("bad", `Your percentages add up to ${r.totalPct}%. They should total 100%.`));
+  const a = [["needs", UI.num("an"), r.needs], ["wants", UI.num("aw"), r.wants], ["savings", UI.num("as"), r.savings]];
+  for (const [k, v, t] of a) {
+    if (!isFinite(v)) continue;
+    const d = v - t;
+    if (k === "savings") msgs.push(UI.status(d >= 0 ? "ok" : "warn", d >= 0 ? `Savings: on target (+${UI.fmt(d, 0)}).` : `Savings: ${UI.fmt(-d, 0)} below target.`));
+    else msgs.push(UI.status(d <= 0 ? "ok" : "warn", d <= 0 ? `${k[0].toUpperCase() + k.slice(1)}: within budget (${UI.fmt(-d, 0)} left).` : `${k[0].toUpperCase() + k.slice(1)}: ${UI.fmt(d, 0)} over budget.`));
+  }
+  UI.$("msg").innerHTML = msgs.join("");
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>
