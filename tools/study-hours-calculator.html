@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Hours Calculator: How Much to Revise per Day | Gridwise Studio</title>
+<meta name="description" content="Free revision calculator. Enter your topics, exam date and rest days to see how many hours a day you need to study, including review rounds.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/study-hours-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Study Hours Calculator: How Much to Revise per Day">
+<meta property="og:description" content="Free revision calculator. Enter your topics, exam date and rest days to see how many hours a day you need to study, including review rounds.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/study-hours-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Study Hours Calculator: How Much to Revise per Day", "description": "Free revision calculator. Enter your topics, exam date and rest days to see how many hours a day you need to study, including review rounds.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/study-hours-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Students</nav><h1>Study Hours Calculator: How Much to Revise per Day</h1>
+<p class="lead">Count your topics, estimate how long each one takes, and pick your exam date. You'll see how many hours you need in total and how many per study day, with rest days and review rounds built in.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Your exam</h2>
+    <div class="fields">
+      <div class="field"><label for="exam">Exam date</label><input id="exam" type="date"></div>
+      <div class="field"><label for="topics">Number of topics</label><input id="topics" inputmode="decimal" value="30"><small>Lectures, chapters or sections</small></div>
+      <div class="field"><label for="hpt">Hours per topic (first pass)</label><input id="hpt" inputmode="decimal" value="2"></div>
+      <div class="field"><label for="rounds">Review rounds</label><select id="rounds"><option>0</option><option>1</option><option selected>2</option><option>3</option></select><small>Times you go back over everything</small></div>
+      <div class="field"><label for="rpct">Each review takes (% of first pass)</label><input id="rpct" inputmode="decimal" value="50"></div>
+      <div class="field"><label for="rest">Rest days per week</label><select id="rest"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Your revision plan</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta"><img src="../assets/img/exam-revision-planner.jpg" alt="Exam Revision Planner preview" width="400" height="225" loading="lazy"><div><h3>Know exactly what to revise each day</h3><p>A daily top-15 topic list ranked by priority, spaced-review dates, exam countdowns, readiness % per subject and a study-hours dashboard.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/exam-revision-planner" rel="noopener">Get it for $6</a></div></aside>
+
+<div class="prose">
+<h2>How it's calculated</h2>
+<p>Learning a topic properly the first time takes the longest. Going back over it (reviewing) is quicker, but it's what makes it stick. So the total is the first pass plus your review rounds:</p>
+<span class="formula">total hours = topics × hours per topic × (1 + review rounds × review %)</span>
+<p>Then the calculator counts your study days: every day from today until the day before the exam, minus your rest days in each week. Hours per day is the total divided by those days.</p>
+<h2>Example</h2>
+<p>30 topics at 2 hours each is 60 hours. Two review rounds at 50% add another 60 hours, so 120 in total. With 30 days to go and one rest day a week, you have 26 study days: about <strong>4.6 hours a day</strong>.</p>
+<h2>What if the number is too high?</h2>
+<ul>
+<li><strong>More than 6 hours a day</strong> is hard to keep up for weeks. Start earlier if you can, or prioritise.</li>
+<li><strong>Prioritise weak topics:</strong> spend the first pass on topics you don't know yet and review the ones you're already confident in.</li>
+<li><strong>Use past papers early:</strong> they show you which topics come up most and what examiners actually ask.</li>
+<li><strong>Spread reviews out:</strong> reviewing a topic after 1, then 3, then 7 days (spaced repetition) beats re-reading it three times in one evening.</li>
+</ul>
+<p class="note">A planning estimate. How long a topic takes depends on the subject and on you; time your first few topics and update the hours per topic.</p>
+</div>
+
+<script>
+(function () {
+  const d = new Date(); d.setDate(d.getDate() + 30);
+  UI.$("exam").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+})();
+UI.live("f", () => {
+  const out = UI.$("out"), msg = UI.$("msg");
+  const v = UI.$("exam").value;
+  const topics = UI.num("topics"), hpt = UI.num("hpt"), rounds = UI.num("rounds"), rpct = UI.num("rpct") || 0, rest = UI.num("rest");
+  if (!v || !(topics > 0 && hpt > 0)) { out.innerHTML = ""; msg.innerHTML = UI.status("warn", "Enter the exam date, the number of topics and hours per topic."); return; }
+  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y, m, d] = v.split("-").map(Number);
+  const daysLeft = Math.round((Date.UTC(y, m - 1, d) - today) / 86400000);
+  const r = GW.studyPlan({ topics, hoursPerTopic: hpt, reviewRounds: rounds, reviewPct: rpct, daysLeft, restDaysPerWeek: rest });
+  if (r.error) { out.innerHTML = ""; msg.innerHTML = UI.status("warn", r.error); return; }
+  out.innerHTML = UI.stat("Hours per study day", UI.fmt(r.perDay, 1), "h") + UI.stat("Hours per week", UI.fmt(r.perWeek, 1), "h")
+    + UI.stat("Total hours", UI.fmt(r.total, 0), "h") + UI.stat("Study days left", r.studyDays, "")
+    + UI.stat("First pass", UI.fmt(r.first, 0), "h") + UI.stat("Reviews", UI.fmt(r.review, 0), "h");
+  msg.innerHTML = r.perDay > 8 ? UI.status("bad", "More than 8 hours a day isn't realistic. Cut review rounds, focus on your weakest topics, or start earlier next time.")
+    : r.perDay > 5 ? UI.status("warn", "That's a heavy schedule. Take proper breaks and put your weakest topics first.")
+    : UI.status("ok", "That's a manageable plan. Keep it steady and leave the last day or two for light review.");
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

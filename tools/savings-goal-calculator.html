@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings Goal Calculator by Date | Gridwise Studio</title>
+<meta name="description" content="Free savings goal calculator. Enter your goal, what you&#x27;ve saved and your target date to see how much to save per month and per week, with optional interest.">
+<link rel="canonical" href="https://gridwisestudio8.github.io/tools/savings-goal-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gridwise Studio">
+<meta property="og:title" content="Savings Goal Calculator by Date">
+<meta property="og:description" content="Free savings goal calculator. Enter your goal, what you&#x27;ve saved and your target date to see how much to save per month and per week, with optional interest.">
+<meta property="og:url" content="https://gridwisestudio8.github.io/tools/savings-goal-calculator.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Savings Goal Calculator by Date", "description": "Free savings goal calculator. Enter your goal, what you've saved and your target date to see how much to save per month and per week, with optional interest.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "url": "https://gridwisestudio8.github.io/tools/savings-goal-calculator.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../index.html"><span class="logo-mark" aria-hidden="true"></span>Gridwise Studio</a>
+  <nav class="nav" aria-label="Main"><a href="../index.html#tools">Free tools</a><a href="../index.html#guides">Guides</a><a href="../shop.html" class="shop">Templates</a></nav>
+</div></header>
+<main>
+<div class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../index.html#tools">Free tools</a> › Finance</nav><h1>Savings Goal Calculator by Date</h1>
+<p class="lead">Pick a goal and a date. This calculator tells you how much to put aside every month (and every week) to get there, and how much interest helps if the money sits in a savings account.</p>
+
+<form id="f" class="calc" autocomplete="off">
+  <div class="panel">
+    <h2>Your goal</h2>
+    <div class="fields">
+      <div class="field"><label for="goal">Savings goal</label><input id="goal" inputmode="decimal" value="6000"></div>
+      <div class="field"><label for="saved">Already saved</label><input id="saved" inputmode="decimal" value="1000"></div>
+      <div class="field"><label for="date">Target date</label><input id="date" type="month" placeholder="YYYY-MM"><small>Month you want to reach it</small></div>
+      <div class="field"><label for="rate">Interest rate (% per year)</label><input id="rate" inputmode="decimal" value="0"><small>0 if it's not earning interest</small></div>
+      <div class="field"><label for="can">What you can save per month</label><input id="can" inputmode="decimal" placeholder="optional"><small>To see when you'd get there</small></div>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Your savings plan</h2>
+    <div id="out" class="results"></div>
+    <div id="msg"></div>
+  </div>
+</form>
+
+<aside class="cta"><img src="../assets/img/2027-budget-planner.jpg" alt="2027 Budget Planner preview" width="400" height="225" loading="lazy"><div><h3>Run your whole 2027 budget in one spreadsheet</h3><p>Log spending once and see budget vs actual, your real 50/30/20 split, savings goals with monthly targets, and every bill&#x27;s true yearly cost.</p><a class="btn" href="https://gridwisestudio.gumroad.com/l/2027-budget-planner" rel="noopener">Get it for $9</a></div></aside>
+
+<div class="prose">
+<h2>How it's calculated</h2>
+<p>First the calculator counts the whole months between now and your target month. Without interest, the monthly amount is simply what's left to save divided by the number of months:</p>
+<span class="formula">monthly saving = (goal − already saved) / months</span>
+<p>With interest, your existing savings grow too, and each monthly deposit earns interest for the months after it's paid in. The calculator assumes interest is added monthly (annual rate ÷ 12) and that you save at the end of each month:</p>
+<span class="formula">monthly saving = (goal − saved × (1 + r)<sup>n</sup>) × r / ((1 + r)<sup>n</sup> − 1)</span>
+<p>where r is the monthly rate and n the number of months. The weekly figure is the monthly amount × 12 ÷ 52.</p>
+<h2>Example</h2>
+<p>You want 6,000 for an emergency fund in 13 months and have 2,400 already. With no interest you need 3,600 ÷ 13 ≈ <strong>277 per month</strong>. In an account paying 4% a year, the interest does part of the work and you need about <strong>263 per month</strong>.</p>
+<h2>Tips for reaching a savings goal</h2>
+<ul>
+<li><strong>Automate it:</strong> set up a standing order for the monthly amount on payday, so you save before you spend.</li>
+<li><strong>Keep goals separate:</strong> one pot or sub-account per goal makes progress easy to see.</li>
+<li><strong>Short deadline, big number?</strong> Move the date or lower the goal. A plan you can keep beats one you abandon.</li>
+<li><strong>Several goals at once:</strong> work out each one here, add them up, and check the total fits your budget with the <a href="../tools/50-30-20-budget-calculator.html">50/30/20 budget calculator</a>.</li>
+</ul>
+<p class="note">Estimates only. Real interest depends on your account's rate, compounding and any rate changes. Not financial advice.</p>
+</div>
+
+<script>
+(function () {
+  const d = new Date(); d.setMonth(d.getMonth() + 12);
+  UI.$("date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+})();
+function ym(m) { const y = Math.floor(m / 12), r = m % 12; return (y ? `${y} yr ` : "") + `${r} mo`; }
+UI.live("f", () => {
+  const goal = UI.num("goal"), saved = UI.num("saved") || 0, rate = UI.num("rate") || 0, can = UI.num("can");
+  const v = UI.$("date").value, now = new Date();
+  const out = UI.$("out"), msg = UI.$("msg");
+  if (!(goal > 0) || !/^\d{4}-\d{2}$/.test(v)) { out.innerHTML = ""; msg.innerHTML = UI.status("warn", "Enter a goal and a target month."); return; }
+  const [y, m] = v.split("-").map(Number);
+  const months = GW.monthsBetween(now.getFullYear(), now.getMonth() + 1, y, m);
+  const r = GW.savingsGoal({ goal, saved, months, ratePct: rate });
+  if (r.error) { out.innerHTML = ""; msg.innerHTML = UI.status("warn", r.error); return; }
+  if (r.reached) { out.innerHTML = UI.stat("Save per month", UI.fmt(0, 0), ""); msg.innerHTML = UI.status("ok", "You already have enough: your current savings reach the goal by that date."); return; }
+  out.innerHTML = UI.stat("Save per month", UI.fmt(r.monthly, 2), "") + UI.stat("Or per week", UI.fmt(r.weekly, 2), "")
+    + UI.stat("Months to go", r.months, "") + UI.stat("You pay in", UI.fmt(r.totalDeposits, 0), "")
+    + (rate > 0 ? UI.stat("Interest earned", UI.fmt(r.interest, 0), "") : "");
+  let note = "";
+  if (can > 0) {
+    const n = GW.monthsToGoal(goal, saved, can, rate);
+    if (n === null) note = UI.status("bad", `Saving ${UI.fmt(can, 0)} a month won't reach the goal. Try a larger amount.`);
+    else {
+      const when = new Date(now.getFullYear(), now.getMonth() + n, 1).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      note = UI.status(n <= r.months ? "ok" : "warn", `At ${UI.fmt(can, 0)} a month you'd reach the goal in ${ym(n)} (around ${when})${n <= r.months ? ", on time." : `, ${ym(n - r.months)} later than planned.`}`);
+    }
+  }
+  msg.innerHTML = note;
+});
+</script>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div>© 2026 Gridwise Studio. Free calculators give estimates for planning and study only. They are not financial, tax, legal or professional engineering advice.</div>
+  <div><a href="../shop.html">Templates</a> · <a href="../privacy.html">Privacy</a></div>
+</div></footer>
+</body>
+</html>

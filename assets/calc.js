@@ -120,5 +120,44 @@
     return { revenue, hours, hourly, daily: hourly * hoursPerWeek / 5, monthly: revenue / 12, taxes: (revenue - expenses) * t };
   }
 
-  root.GW = { G, swameeJain, colebrook, frictionFactor, regime, pipeFlow, lagrange3, systemHead, pumpOperatingPoint, GRADE_POINTS, gpa, budgetSplit, debtPayoff, freelanceRate };
+  /* ---------- savings goal (monthly deposits at month end, monthly compounding) ---------- */
+  function monthsBetween(y1, m1, y2, m2) { return (y2 - y1) * 12 + (m2 - m1); }   // m = 1..12
+  function savingsGoal({ goal, saved, months, ratePct }) {
+    const n = Math.floor(months), r = (ratePct || 0) / 100 / 12;
+    if (!(n >= 1)) return { error: "The target date must be at least one month away." };
+    const growth = Math.pow(1 + r, n);
+    const savedGrows = saved * growth;
+    const remaining = goal - savedGrows;
+    if (remaining <= 0) return { reached: true, monthly: 0, months: n, totalDeposits: 0, interest: savedGrows - saved };
+    const monthly = r > 0 ? remaining * r / (growth - 1) : remaining / n;
+    const totalDeposits = monthly * n;
+    return { monthly, weekly: monthly * 12 / 52, months: n, totalDeposits, interest: goal - saved - totalDeposits };
+  }
+  /* months needed to reach goal saving `monthly` each month (null if never within 100 years) */
+  function monthsToGoal(goal, saved, monthly, ratePct) {
+    const r = (ratePct || 0) / 100 / 12;
+    let bal = saved, n = 0;
+    while (bal < goal - 1e-9 && n < 1200) { bal = bal * (1 + r) + monthly; n++; }
+    return bal >= goal - 1e-9 ? n : null;
+  }
+
+  /* ---------- study / revision hours ---------- */
+  function studyDays(daysLeft, restDaysPerWeek) {
+    const per = 7 - restDaysPerWeek;
+    return Math.floor(daysLeft / 7) * per + Math.min(daysLeft % 7, per);
+  }
+  function studyPlan({ topics, hoursPerTopic, reviewRounds, reviewPct, daysLeft, restDaysPerWeek }) {
+    const first = topics * hoursPerTopic;
+    const review = first * reviewRounds * reviewPct / 100;
+    const total = first + review;
+    if (!(daysLeft >= 1)) return { error: "The exam date must be in the future." };
+    if (!(restDaysPerWeek >= 0 && restDaysPerWeek < 7)) return { error: "Rest days per week must be between 0 and 6." };
+    const days = studyDays(Math.floor(daysLeft), Math.floor(restDaysPerWeek));
+    if (days < 1) return { error: "No study days left before the exam with that many rest days." };
+    const perDay = total / days;
+    return { first, review, total, studyDays: days, perDay, perWeek: perDay * (7 - Math.floor(restDaysPerWeek)) };
+  }
+
+  root.GW = { G, swameeJain, colebrook, frictionFactor, regime, pipeFlow, lagrange3, systemHead, pumpOperatingPoint, GRADE_POINTS, gpa, budgetSplit, debtPayoff, freelanceRate,
+              monthsBetween, savingsGoal, monthsToGoal, studyDays, studyPlan };
 })(typeof window !== "undefined" ? window : globalThis);
